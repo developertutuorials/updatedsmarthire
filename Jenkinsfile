@@ -1,6 +1,7 @@
 pipeline {
   agent any
   environment {
+    PATH = "${env.HOME}/.nvm/versions/node/v20.20.0/bin:${env.PATH}"
     VERCEL_ORG_ID = credentials('smarthire-vercel-org')
     VERCEL_PROJECT_ID = credentials('smarthire-vercel-project')
   }
