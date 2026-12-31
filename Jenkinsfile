@@ -1,5 +1,9 @@
 pipeline {
   agent any
+  environment {
+    VERCEL_ORG_ID = credentials('smarthire-vercel-org')
+    VERCEL_PROJECT_ID = credentials('smarthire-vercel-project')
+  }
   options {
     disableConcurrentBuilds()
     timeout(time: 20, unit: 'MINUTES')
@@ -19,19 +23,10 @@ pipeline {
     stage('Deploy tested commit') {
       when { expression { env.GIT_BRANCH == 'origin/main' || env.GIT_BRANCH == 'main' } }
       steps {
-        withCredentials([string(credentialsId: 'smarthire-render-hook', variable: 'RENDER_HOOK')]) {
+        withCredentials([string(credentialsId: 'smarthire-vercel-token', variable: 'VERCEL_TOKEN')]) {
           sh '''
             set +x
-            node --input-type=module <<'JS'
-            const url = new URL(process.env.RENDER_HOOK);
-            if (url.origin !== "https://api.render.com" || !/^[a-f0-9]{40}$/.test(process.env.GIT_COMMIT)) {
-              throw new Error("Invalid deployment configuration");
-            }
-            url.searchParams.set("ref", process.env.GIT_COMMIT);
-            const response = await fetch(url, { method: "POST", redirect: "error", signal: AbortSignal.timeout(30000) });
-            if (!response.ok) throw new Error("Render returned HTTP " + response.status);
-            console.log("Render accepted the deployment request.");
-JS
+            npx --yes vercel@51.8.0 deploy --prod --yes --token="$VERCEL_TOKEN"
           '''
         }
       }

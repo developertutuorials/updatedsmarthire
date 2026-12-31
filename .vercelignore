@@ -1,0 +1,7 @@
+.env*
+server/data
+server/import-sqlite.js
+*.sqlite*
+*.db*
+node_modules
+.git

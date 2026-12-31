@@ -38,7 +38,8 @@ const schema = z.object({
           file[0].type === "application/msword" ||
           file[0].type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
       { message: "Only PDF or Word documents are allowed" },
-    ),
+    )
+    .refine(file => file?.[0]?.size <= 4 * 1024 * 1024, "Choose a resume up to 4 MB."),
 });
 
 export function ApplyJobDrawer({ job, fetchJob, applied = false, directApply = false }) {

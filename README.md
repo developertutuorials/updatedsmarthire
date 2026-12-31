@@ -10,13 +10,13 @@ Run npm run server and npm run dev in separate terminals. Open http://localhost:
 
 ## Deployment
 
-Connect the repository to Render using render.yaml and enter DATABASE_URL in the dashboard. The web service serves the built React app and API together. Verify /api/health and test registration and login after deployment.
+Use the Vercel CLI with an existing project configured with DATABASE_URL. The Jenkinsfile runs tests and builds before deploying main. Set Jenkins secret text credentials smarthire-vercel-org, smarthire-vercel-project and smarthire-vercel-token. Keep automatic Git deployments disabled.
 
 ## Optional legacy import
 
 Before allowing public signups, run npm run import:sqlite against an empty destination to copy the old server/data/smarthire.sqlite database. You can pass a different SQLite snapshot path after --. This imports accounts, jobs, companies, bookmarks and applications including files. Sessions are excluded. The source is read-only.
 
-A job application accepts PDF, DOC, or DOCX resumes up to 5 MB. Resume downloads are available to the applicant and the recruiter who owns the job. The separate Resume Checker accepts TXT and text-based PDF files and returns a local estimate based on detected sections and job-description keywords.
+A job application accepts PDF, DOC, or DOCX resumes up to 4 MB. Resume downloads are available to the applicant and the recruiter who owns the job. The separate Resume Checker accepts TXT and text-based PDF files and returns a local estimate based on detected sections and job-description keywords.
 
 ## Build the frontend
 

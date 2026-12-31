@@ -7,9 +7,9 @@ import { auth, loadUser, requireRole, requireUser } from "./auth.js";
 import { externalJobs } from "./job-sources.js";
 import { checkResume, matchInput, matchJobs } from "./resume.js";
 
-await initialize();
+if (!process.env.VERCEL) await initialize();
 const app = express();
-if (process.env.RENDER) app.set("trust proxy", 1);
+if (process.env.RENDER || process.env.VERCEL) app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.use("/api", (req, res, next) => {
   res.set({ "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" });
@@ -164,7 +164,7 @@ app.put("/api/jobs/:id/saved", async (req, res) => {
   res.json([await one("SELECT id FROM saved_jobs WHERE user_id = $1 AND job_id = $2", req.user.id, job.id)]);
 });
 
-app.post("/api/jobs/:id/applications", requireRole("candidate"), upload("resume", 5 * 1024 * 1024), async (req, res) => {
+app.post("/api/jobs/:id/applications", requireRole("candidate"), upload("resume", (process.env.VERCEL ? 4 : 5) * 1024 * 1024), async (req, res) => {
   const job = await findJob(req.params.id);
   if (!job.isopen) return res.status(409).json({ error: "This job is closed." });
   const fields = z.object({
@@ -245,4 +245,8 @@ app.use((error, req, res, next) => {
 
 const port = Number(process.env.PORT ?? 3001);
 const host = process.env.SMARTHIRE_HOST ?? "127.0.0.1";
-app.listen(port, host, () => console.log(`SmartHire API listening at http://${host}:${port}`));
+if (!process.env.VERCEL) {
+  app.listen(port, host, () => console.log(`SmartHire API listening at http://${host}:${port}`));
+}
+
+export default app;
